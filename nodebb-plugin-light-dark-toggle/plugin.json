@@ -1,0 +1,13 @@
+{
+  "id": "nodebb-plugin-light-dark-toggle",
+  "name": "Light / Dark Toggle",
+  "scripts": ["client.js"],
+  "hooks": [
+    { "hook": "static:app.load", "method": "init" },
+    { "hook": "filter:user.getSettings", "method": "normalize" },
+    { "hook": "filter:user.saveSettings", "method": "normalize" },
+    { "hook": "filter:config.get", "method": "config" },
+    { "hook": "filter:middleware.renderHeader", "method": "header" },
+    { "hook": "filter:account/settings.build", "method": "settingsPage" }
+  ]
+}

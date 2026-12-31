@@ -1,0 +1,9 @@
+{
+  "name": "nodebb-plugin-light-dark-toggle",
+  "version": "1.0.0",
+  "description": "One-click Default and Darkly modes for Harmony",
+  "main": "library.js",
+  "private": true,
+  "nbbpm": { "compatibility": "^4.17.4" },
+  "scripts": { "test": "node --test" }
+}

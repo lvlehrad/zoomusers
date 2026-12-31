@@ -1,0 +1,60 @@
+services:
+  mongo:
+    image: mongo:9.0.9
+    container_name: mongodb
+    restart: unless-stopped
+    command: ["mongod", "--auth", "--wiredTigerCacheSizeGB", "1"]
+    volumes:
+      - ${MONGO_DATA_DIR:-./mongo-data}:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    image: redis:8.12.2-alpine
+    container_name: redis
+    restart: unless-stopped
+    # Strictly RAM-only: RDB and AOF persistence disabled so sessions never touch disk
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  nodebb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nodebb-custom:4.17.4
+    container_name: nodebb
+    entrypoint: ["tini", "--"]
+    command: ["node", "loader.js", "--no-silent", "--no-daemon"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4567:4567"
+      - "127.0.0.1:4568:4568"
+    environment:
+      - NODE_ENV=production
+      - NODE_OPTIONS=--max-old-space-size=768
+      - CHAT_RETENTION_HOURS=72
+      - secret=${NODEBB_SECRET}
+      - mongo__uri=mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongo:27017/nodebb?authSource=admin
+      - redis__host=redis
+      - redis__port=6379
+    volumes:
+      - ./config.json:/usr/src/app/config.json
+      - ./uploads:/usr/src/app/public/uploads
+      - ./build:/usr/src/app/build
+      - ./nodebb-plugin-light-dark-toggle:/usr/src/app/node_modules/nodebb-plugin-light-dark-toggle:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

@@ -1,0 +1,17 @@
+{
+    "url": "https://zoomusers.com",
+    "port": ["4567", "4568"],
+    "database": "mongo",
+    "hashIP": true,
+    "trust_proxy": true,
+    "mongo": {
+        "host": "mongo",
+        "port": "27017",
+        "database": "nodebb"
+    },
+    "redis": {
+        "host": "redis",
+        "port": 6379,
+        "database": "0"
+    }
+}

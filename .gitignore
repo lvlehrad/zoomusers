@@ -1,0 +1,35 @@
+# Secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+
+# Database data directories & snapshots (NEVER commit)
+mongo-data/
+mongo-data-*/
+redis-data/
+*.wt
+*.rdb
+*.aof
+
+# Backups & archives (NEVER commit)
+mongo_backup.gz
+*.gz
+*.tar.gz
+*.zip
+*.bson
+
+# Runtime generated assets & uploads
+build/
+uploads/
+node_modules/
+
+# Local planning / report / scratch docs
+stage2b_security_plan.md
+stage2b_test_report.md
+walkthrough.md
+*.log
+.DS_Store
+Thumbs.db

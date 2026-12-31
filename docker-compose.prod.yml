@@ -1,0 +1,12 @@
+# Production VPS override: disable Docker host JSON log retention
+# Usage on VPS: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  mongo:
+    logging:
+      driver: "none"
+  redis:
+    logging:
+      driver: "none"
+  nodebb:
+    logging:
+      driver: "none"
